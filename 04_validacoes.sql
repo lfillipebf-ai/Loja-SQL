@@ -1,0 +1,79 @@
+-- =====================================================
+-- TESTES DE INTEGRIDADE E CONSISTENCIA DO DATASET
+-- Executado automaticamente pelo GitHub Actions.
+-- =====================================================
+USE loja_ecommerce;
+
+DELIMITER //
+
+CREATE PROCEDURE validar_loja_ecommerce()
+BEGIN
+    IF (SELECT COUNT(*) FROM categoria) <> 5 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantidade inesperada de categorias';
+    END IF;
+    IF (SELECT COUNT(*) FROM produto) <> 15 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantidade inesperada de produtos';
+    END IF;
+    IF (SELECT COUNT(*) FROM cliente) <> 10 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantidade inesperada de clientes';
+    END IF;
+    IF (SELECT COUNT(*) FROM pedido) <> 16 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantidade inesperada de pedidos';
+    END IF;
+    IF (SELECT COUNT(*) FROM pagamento) <> 16 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantidade inesperada de pagamentos';
+    END IF;
+    IF (SELECT COUNT(*) FROM item_pedido) <> 23 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantidade inesperada de itens de pedido';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM pedido p
+        INNER JOIN (
+            SELECT id_pedido, SUM(quantidade * preco_unitario) AS total_itens
+            FROM item_pedido
+            GROUP BY id_pedido
+        ) i ON i.id_pedido = p.id_pedido
+        WHERE p.valor_total <> i.total_itens
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Existe pedido com total diferente da soma dos itens';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM pagamento pg
+        INNER JOIN pedido p ON p.id_pedido = pg.id_pedido
+        WHERE pg.valor <> p.valor_total
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Existe pagamento com valor diferente do pedido';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM pedido p
+        LEFT JOIN item_pedido i ON i.id_pedido = p.id_pedido
+        WHERE i.id_pedido IS NULL
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Existe pedido sem itens';
+    END IF;
+
+    IF (SELECT COUNT(*) FROM cliente c
+        LEFT JOIN pedido p ON p.id_cliente = c.id_cliente
+        WHERE p.id_pedido IS NULL) <> 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Dataset deveria conter cliente sem pedido para testar LEFT JOIN';
+    END IF;
+
+    IF (SELECT COUNT(*) FROM pagamento WHERE status = 'recusado') <> 1 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Dataset deve conter um pagamento recusado';
+    END IF;
+    IF (SELECT COUNT(*) FROM pagamento WHERE status = 'pendente') <> 3 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Dataset deve conter tres pagamentos pendentes';
+    END IF;
+END//
+
+DELIMITER ;
+
+CALL validar_loja_ecommerce();
+DROP PROCEDURE validar_loja_ecommerce;
+SELECT 'Validacoes de integridade concluidas com sucesso.' AS resultado;
