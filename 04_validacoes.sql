@@ -14,7 +14,7 @@ BEGIN
     IF (SELECT COUNT(*) FROM produto) <> 15 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantidade inesperada de produtos';
     END IF;
-    IF (SELECT COUNT(*) FROM cliente) <> 10 THEN
+    IF (SELECT COUNT(*) FROM cliente) <> 11 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantidade inesperada de clientes';
     END IF;
     IF (SELECT COUNT(*) FROM pedido) <> 16 THEN
@@ -60,7 +60,7 @@ BEGIN
 
     IF (SELECT COUNT(*) FROM cliente c
         LEFT JOIN pedido p ON p.id_cliente = c.id_cliente
-        WHERE p.id_pedido IS NULL) <> 0 THEN
+        WHERE p.id_pedido IS NULL) <> 1 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Dataset deveria conter cliente sem pedido para testar LEFT JOIN';
     END IF;
 
