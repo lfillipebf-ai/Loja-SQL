@@ -38,7 +38,8 @@ INSERT INTO cliente (cpf, nome, email, telefone) VALUES
 ('78901234567', 'Rafael Oliveira', 'rafael@example.com', '21999990007'),
 ('89012345678', 'Beatriz Santos', 'beatriz@example.com', '21999990008'),
 ('90123456789', 'Thiago Rocha', 'thiago@example.com', '21999990009'),
-('01234567890', 'Camila Ferreira', 'camila@example.com', '21999990010');
+('01234567890', 'Camila Ferreira', 'camila@example.com', '21999990010'),
+('11234567890', 'Marcos Ribeiro', 'marcos@example.com', '21999990011');
 
 INSERT INTO endereco (id_cliente, rua, numero, bairro, cidade, estado, cep) VALUES
 (1, 'Rua das Flores', '123', 'Centro', 'Niteroi', 'RJ', '24020000'),
