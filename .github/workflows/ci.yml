@@ -1,8 +1,11 @@
-name: CI
+name: MySQL CI
 
 on:
   push:
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   mysql:
@@ -12,18 +15,32 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: mysql
         ports:
           - 3306:3306
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
           --health-interval=10s
           --health-timeout=5s
-          --health-retries=10
+          --health-retries=20
     steps:
-      - uses: actions/checkout@v4
-      - name: Run schema and data
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Wait for MySQL
         run: |
-          mysql -h 127.0.0.1 -uroot -proot < 01_criar_tabelas.sql
-          mysql -h 127.0.0.1 -uroot -proot < 02_inserir_dados.sql
-      - name: Run queries
-        run: mysql -h 127.0.0.1 -uroot -proot < 03_consultas.sql
+          for attempt in {1..30}; do
+            if mysqladmin ping -h 127.0.0.1 -uroot -proot --silent; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "MySQL did not become ready"
+          exit 1
+      - name: Create schema
+        run: mysql --default-character-set=utf8mb4 -h 127.0.0.1 -uroot -proot < 01_criar_tabelas.sql
+      - name: Load sample data
+        run: mysql --default-character-set=utf8mb4 -h 127.0.0.1 -uroot -proot < 02_inserir_dados.sql
+      - name: Execute analytical queries
+        run: mysql --default-character-set=utf8mb4 -h 127.0.0.1 -uroot -proot < 03_consultas.sql
+      - name: Validate data integrity
+        run: mysql --default-character-set=utf8mb4 -h 127.0.0.1 -uroot -proot < 04_validacoes.sql
