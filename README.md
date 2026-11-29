@@ -1,155 +1,104 @@
-# 🛒 Loja SQL - Banco de Dados para E-commerce
+# Loja SQL — Banco de Dados de E-commerce
 
-Projeto de modelagem e implementação de banco de dados relacional para um sistema de e-commerce, desenvolvido utilizando MySQL.
+Projeto de modelagem e análise de dados de uma loja virtual, desenvolvido em **MySQL 8.0.16+**. Demonstra criação de esquema relacional, integridade referencial, carga de dados fictícios, consultas analíticas e validações automatizadas.
 
-O objetivo deste projeto é demonstrar a aplicação prática de conceitos de modelagem de dados, integridade referencial, relacionamentos entre entidades e consultas SQL voltadas para análise de informações comerciais.
+## Objetivo
 
----
+Representar operações comuns de e-commerce e responder perguntas de negócio sobre catálogo, estoque, clientes, pedidos e pagamentos.
 
-## 📋 Funcionalidades
+> Todos os registros inseridos pelos scripts são fictícios e servem exclusivamente para demonstração.
 
-* Cadastro de categorias de produtos
-* Cadastro de produtos e controle de estoque
-* Cadastro de clientes
-* Gerenciamento de endereços de entrega
-* Registro de pedidos
-* Controle de pagamentos
-* Relacionamento entre pedidos e produtos
-* Consultas analíticas para apoio à tomada de decisão
+## Modelo relacional
 
----
+O banco possui sete tabelas:
 
-## 🏗️ Modelo de Dados
+| Tabela | Responsabilidade |
+| --- | --- |
+| `categoria` | Classificação dos produtos |
+| `produto` | Catálogo, preço, estoque e categoria |
+| `cliente` | Dados cadastrais e identificadores únicos |
+| `endereco` | Endereços associados aos clientes |
+| `pedido` | Compras, datas, situação e valor total |
+| `item_pedido` | Produtos, quantidades e preços registrados em cada pedido |
+| `pagamento` | Forma, valor, data e situação do pagamento |
 
-```text
-CATEGORIA ──< PRODUTO >── ITEM_PEDIDO >── PEDIDO ──< CLIENTE
-                                              │
-                                         PAGAMENTO
-                                              │
-                                          ENDERECO
-```
+Relacionamentos: uma categoria possui vários produtos; um cliente pode ter vários endereços e pedidos; um pedido possui vários itens; cada item referencia um produto; cada pedido possui no máximo um registro de pagamento neste modelo.
 
-### Entidades Principais
+## Regras de integridade
 
-| Tabela      | Finalidade                          |
-| ----------- | ----------------------------------- |
-| categoria   | Armazena as categorias dos produtos |
-| produto     | Catálogo de produtos disponíveis    |
-| cliente     | Cadastro de clientes                |
-| endereco    | Endereços vinculados aos clientes   |
-| pedido      | Pedidos realizados pelos clientes   |
-| item_pedido | Itens pertencentes a cada pedido    |
-| pagamento   | Informações de pagamento            |
+- Chaves primárias e estrangeiras.
+- CPF, e-mail e nome da categoria únicos.
+- Restrições `CHECK` contra preços, valores e estoques negativos e quantidades não positivas.
+- Exclusão restrita quando existem registros dependentes.
+- Índices em chaves estrangeiras e campos usados em filtros frequentes.
+- Valores monetários armazenados com `DECIMAL`.
 
----
+## Consultas e análise
 
-## 📊 Consultas Implementadas
+O arquivo `03_consultas.sql` contém 18 consultas com:
 
-### Produtos
+- JOIN entre produtos, categorias, clientes, pedidos e pagamentos.
+- LEFT JOIN para identificar clientes sem pedidos e categorias sem produtos.
+- Agregações com `SUM`, `COUNT`, `AVG` e `ROUND`.
+- `GROUP BY` e `HAVING` para análises por cliente, categoria e forma de pagamento.
+- Faturamento mensal considerando somente pagamentos aprovados.
+- Produtos mais vendidos, estoque baixo e valor financeiro em estoque.
+- Identificação de pedidos sem pagamento aprovado.
 
-* Produtos por categoria
-* Produtos com estoque baixo
+**Regra de negócio:** faturamento recebido considera somente pagamentos com status `aprovado`. Análises de itens excluem pedidos cancelados quando indicado na consulta.
 
-### Pedidos
-
-* Listagem de pedidos com status
-* Detalhamento completo de pedidos
-* Pedidos agrupados por forma de pagamento
-
-### Clientes
-
-* Total gasto por cliente
-* Clientes sem pedidos
-
-### Relatórios Gerenciais
-
-* Produtos mais vendidos
-* Receita por categoria
-* Faturamento mensal
-
----
-
-## 💻 Tecnologias Utilizadas
-
-* MySQL 8+
-* SQL DDL
-* SQL DML
-* SQL DQL
-* JOINs
-* Subconsultas
-* GROUP BY
-* Funções de agregação
-
----
-
-## 🚀 Como Executar
-
-### 1. Acessar o MySQL
-
-```sql
-mysql -u root -p
-```
-
-### 2. Executar os scripts
-
-```sql
-source 01_criar_tabelas.sql
-source 02_inserir_dados.sql
-source 03_consultas.sql
-```
-
-Ou execute os arquivos diretamente através do MySQL Workbench.
-
----
-
-## 📁 Estrutura do Projeto
+## Estrutura do repositório
 
 ```text
-loja-sql/
-│
-├── 
+Loja-SQL/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── 01_criar_tabelas.sql
 ├── 02_inserir_dados.sql
-└── 03_consultas.sql
-│
+├── 03_consultas.sql
+├── 04_validacoes.sql
 └── README.md
 ```
 
----
+## Como executar
 
-## 🎯 Conceitos Aplicados
+Requisito: MySQL **8.0.16 ou superior**, necessário para aplicação efetiva de restrições `CHECK`.
 
-* Modelagem Relacional
-* Chaves Primárias (PK)
-* Chaves Estrangeiras (FK)
-* Integridade Referencial
-* Relacionamento N:N
-* Tabela Associativa
-* INNER JOIN
-* LEFT JOIN
-* SUM()
-* COUNT()
-* AVG()
-* GROUP BY
-* ORDER BY
-* ENUM
-* DECIMAL para valores monetários
+Execute os arquivos na ordem abaixo no MySQL Workbench ou no cliente de linha de comando:
 
----
+```bash
+mysql -u root -p < 01_criar_tabelas.sql
+mysql -u root -p < 02_inserir_dados.sql
+mysql -u root -p < 03_consultas.sql
+mysql -u root -p < 04_validacoes.sql
+```
 
-## 👨‍💻 Autor
+Ou, depois de abrir o cliente MySQL:
 
-**Luis Fillipe Backer Faria**
+```sql
+source 01_criar_tabelas.sql;
+source 02_inserir_dados.sql;
+source 03_consultas.sql;
+source 04_validacoes.sql;
+```
 
-Estudante de Sistemas de Informação – UniLaSalle RJ
+> **Atenção:** `01_criar_tabelas.sql` executa `DROP DATABASE IF EXISTS loja_ecommerce` antes de recriar o banco. Isso apaga os dados existentes desse banco. Use somente em ambiente de estudo/teste e faça backup antes de executar em qualquer ambiente com dados importantes.
 
-📧 [lfillipebf@gmail.com](mailto:lfillipebf@gmail.com)
+## Testes automatizados
 
-🔗 LinkedIn:
-https://www.linkedin.com/in/luis-fillipe-backer-faria-bb8101303
+O GitHub Actions inicia um serviço MySQL 8 limpo e executa criação do esquema, carga de dados, todas as consultas e testes de consistência entre os totais dos pedidos, itens e pagamentos. O workflow roda em pushes e pull requests.
 
----
+## Tecnologias e conceitos
 
-## 📚 Objetivo Acadêmico
+MySQL 8 · SQL DDL/DML/DQL · Modelagem relacional · PK/FK/UNIQUE/CHECK · Índices · INNER JOIN/LEFT JOIN · Subconsultas · Agregações · GROUP BY/HAVING/ORDER BY · Integridade de dados · GitHub Actions.
 
-Projeto desenvolvido para prática de modelagem de banco de dados relacional, criação de estruturas SQL e elaboração de consultas voltadas para ambientes corporativos e sistemas de comércio eletrônico.
+## Autor
+
+**Luis Fillipe Backer Faria**  
+Estudante de Bacharelado em Sistemas de Informação — UniLaSalle RJ
+
+- [LinkedIn](https://www.linkedin.com/in/luis-fillipe-backer-faria-bb8101303/)
+- [GitHub](https://github.com/lfillipebf-ai)
+
+Projeto acadêmico de demonstração. Os dados são fictícios; os resultados dependem da execução dos scripts no MySQL.
