@@ -41,8 +41,8 @@ O arquivo `03_consultas.sql` contém 18 consultas com:
 - LEFT JOIN para identificar clientes sem pedidos e categorias sem produtos.
 - Agregações com `SUM`, `COUNT`, `AVG` e `ROUND`.
 - `GROUP BY` e `HAVING` para análises por cliente, categoria e forma de pagamento.
-- Faturamento mensal considerando somente pagamentos aprovados.
-- Produtos mais vendidos, estoque baixo e valor financeiro em estoque.
+- Faturamento mensal e total de compras considerando somente pagamentos aprovados.
+- Produtos vendidos com pagamento aprovado, estoque baixo e valor financeiro em estoque.
 - Identificação de pedidos sem pagamento aprovado.
 
 **Regra de negócio:** faturamento recebido considera somente pagamentos com status `aprovado`. Análises de itens excluem pedidos cancelados quando indicado na consulta.
