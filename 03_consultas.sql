@@ -37,21 +37,23 @@ WHERE p.id_pedido = 1;
 
 -- 5. Total de pedidos e valor comprado por cliente (inclui quem nao comprou)
 SELECT c.id_cliente, c.nome,
-       COUNT(p.id_pedido) AS total_pedidos,
-       COALESCE(SUM(CASE WHEN p.status <> 'cancelado'
-                         THEN p.valor_total ELSE 0 END), 0) AS total_compras
+       COUNT(DISTINCT p.id_pedido) AS total_pedidos,
+       COALESCE(SUM(CASE WHEN pg.status = 'aprovado'
+                         THEN pg.valor ELSE 0 END), 0) AS total_compras
 FROM cliente c
 LEFT JOIN pedido p ON p.id_cliente = c.id_cliente
+LEFT JOIN pagamento pg ON pg.id_pedido = p.id_pedido
 GROUP BY c.id_cliente, c.nome
 ORDER BY total_compras DESC;
 
--- 6. Produtos mais vendidos em pedidos nao cancelados
+-- 6. Produtos vendidos: somente pedidos nao cancelados com pagamento aprovado
 SELECT pr.nome AS produto, SUM(ip.quantidade) AS unidades_vendidas,
        SUM(ip.quantidade * ip.preco_unitario) AS valor_itens
 FROM item_pedido ip
 INNER JOIN produto pr ON pr.id_produto = ip.id_produto
 INNER JOIN pedido p ON p.id_pedido = ip.id_pedido
-WHERE p.status <> 'cancelado'
+INNER JOIN pagamento pg ON pg.id_pedido = p.id_pedido
+WHERE p.status <> 'cancelado' AND pg.status = 'aprovado'
 GROUP BY pr.id_produto, pr.nome
 ORDER BY unidades_vendidas DESC, valor_itens DESC;
 
