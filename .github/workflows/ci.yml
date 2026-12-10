@@ -7,12 +7,20 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   mysql:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mysql-version: ["8.0", "8.4"]
     services:
       mysql:
-        image: mysql:8.0
+        image: mysql:${{ matrix.mysql-version }}
         env:
           MYSQL_ROOT_PASSWORD: root
           MYSQL_DATABASE: mysql
@@ -44,3 +52,5 @@ jobs:
         run: mysql --default-character-set=utf8mb4 -h 127.0.0.1 -uroot -proot < 03_consultas.sql
       - name: Validate data integrity
         run: mysql --default-character-set=utf8mb4 -h 127.0.0.1 -uroot -proot < 04_validacoes.sql
+      - name: Verify database constraints reject invalid data
+        run: mysql --default-character-set=utf8mb4 -h 127.0.0.1 -uroot -proot < 05_testes_restricoes.sql
