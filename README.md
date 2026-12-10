@@ -73,14 +73,14 @@ erDiagram
         decimal valor_total
     }
     ITEM_PEDIDO {
-        int id_pedido PK, FK
-        int id_produto PK, FK
+        int id_pedido PK
+        int id_produto PK
         int quantidade
         decimal preco_unitario
     }
     PAGAMENTO {
         int id_pagamento PK
-        int id_pedido FK, UK
+        int id_pedido FK
         enum forma
         decimal valor
         enum status
@@ -93,7 +93,7 @@ erDiagram
 - Uma categoria pode classificar vários produtos; cada produto pertence a uma categoria.
 - Um cliente pode possuir vários endereços e realizar vários pedidos.
 - Os itens de um pedido são registrados em ITEM_PEDIDO; o mesmo produto aparece no máximo uma vez por pedido, com a quantidade consolidada. O conjunto de demonstração garante ao menos um item por pedido, regra conferida pelo script de validação.
-- Cada pedido pode ter no máximo um pagamento registrado.
+- Cada pedido pode ter no máximo um pagamento registrado, garantido por uma restrição UNIQUE em pagamento.id_pedido.
 - O faturamento recebido considera exclusivamente pagamentos com status aprovado.
 - Pedidos cancelados são excluídos das consultas de vendas quando a regra da consulta assim determina.
 - O preço registrado no item preserva o valor praticado no momento da compra, independentemente de alterações futuras no catálogo.
