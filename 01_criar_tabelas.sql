@@ -1,12 +1,10 @@
 -- =====================================================
 -- PROJETO: Banco de Dados de Loja E-commerce
 -- MySQL 8.0.16+
--- ATENCAO: este script APAGA e recria loja_ecommerce.
--- Use apenas em ambiente de desenvolvimento/teste.
+-- Este script cria a estrutura sem apagar bancos ou dados existentes.
 -- =====================================================
 
-DROP DATABASE IF EXISTS loja_ecommerce;
-CREATE DATABASE loja_ecommerce
+CREATE DATABASE IF NOT EXISTS loja_ecommerce
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_0900_ai_ci;
 USE loja_ecommerce;
