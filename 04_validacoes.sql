@@ -73,6 +73,28 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Dataset deveria conter cliente sem pedido para testar LEFT JOIN';
     END IF;
 
+    IF (SELECT COUNT(*) FROM pagamento WHERE status = 'aprovado') <> 12 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantidade inesperada de pagamentos aprovados';
+    END IF;
+
+    IF (SELECT ROUND(SUM(valor), 2) FROM pagamento WHERE status = 'aprovado') <> 13206.30 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Faturamento aprovado inesperado no dataset';
+    END IF;
+
+    IF (SELECT COUNT(*)
+        FROM produto pr
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM item_pedido ip
+            INNER JOIN pedido p ON p.id_pedido = ip.id_pedido
+            INNER JOIN pagamento pg ON pg.id_pedido = p.id_pedido
+            WHERE ip.id_produto = pr.id_produto
+              AND p.status <> 'cancelado'
+              AND pg.status = 'aprovado'
+        )) <> 5 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantidade inesperada de produtos sem venda aprovada';
+    END IF;
+
     IF (SELECT COUNT(*) FROM pagamento WHERE status = 'recusado') <> 1 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Dataset deve conter um pagamento recusado';
     END IF;
