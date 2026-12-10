@@ -33,7 +33,7 @@ erDiagram
     CATEGORIA ||--o{ PRODUTO : classifica
     CLIENTE ||--o{ ENDERECO : possui
     CLIENTE ||--o{ PEDIDO : realiza
-    PEDIDO ||--|{ ITEM_PEDIDO : contem
+    PEDIDO ||--o{ ITEM_PEDIDO : contem
     PRODUTO ||--o{ ITEM_PEDIDO : compoe
     PEDIDO ||--o| PAGAMENTO : recebe
 
@@ -92,7 +92,7 @@ erDiagram
 
 - Uma categoria pode classificar vários produtos; cada produto pertence a uma categoria.
 - Um cliente pode possuir vários endereços e realizar vários pedidos.
-- Cada pedido possui um ou mais itens; o mesmo produto aparece no máximo uma vez por pedido, com a quantidade consolidada.
+- Os itens de um pedido são registrados em ITEM_PEDIDO; o mesmo produto aparece no máximo uma vez por pedido, com a quantidade consolidada. O conjunto de demonstração garante ao menos um item por pedido, regra conferida pelo script de validação.
 - Cada pedido pode ter no máximo um pagamento registrado.
 - O faturamento recebido considera exclusivamente pagamentos com status aprovado.
 - Pedidos cancelados são excluídos das consultas de vendas quando a regra da consulta assim determina.
