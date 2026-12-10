@@ -103,8 +103,8 @@ LEFT JOIN produto p ON p.id_categoria = c.id_categoria
 GROUP BY c.id_categoria, c.nome
 ORDER BY quantidade_produtos DESC, c.nome;
 
--- 13. Ticket medio dos pedidos nao cancelados
-SELECT ROUND(AVG(valor_total), 2) AS ticket_medio
+-- 13. Valor medio dos pedidos nao cancelados (inclui pedidos pendentes)
+SELECT ROUND(AVG(valor_total), 2) AS valor_medio_pedido
 FROM pedido
 WHERE status <> 'cancelado';
 
@@ -150,3 +150,24 @@ WHERE p.status <> 'cancelado'
 GROUP BY c.id_cliente, c.nome
 HAVING COUNT(p.id_pedido) > 1
 ORDER BY quantidade_pedidos DESC, valor_total_pedidos DESC;
+
+-- 19. Ticket medio efetivamente recebido (somente pagamentos aprovados)
+SELECT
+    COUNT(*) AS quantidade_pagamentos_aprovados,
+    COALESCE(ROUND(AVG(valor), 2), 0) AS ticket_medio_recebido
+FROM pagamento
+WHERE status = 'aprovado';
+
+-- 20. Produtos sem venda com pagamento aprovado
+SELECT pr.id_produto, pr.nome AS produto, pr.estoque
+FROM produto pr
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM item_pedido ip
+    INNER JOIN pedido p ON p.id_pedido = ip.id_pedido
+    INNER JOIN pagamento pg ON pg.id_pedido = p.id_pedido
+    WHERE ip.id_produto = pr.id_produto
+      AND p.status <> 'cancelado'
+      AND pg.status = 'aprovado'
+)
+ORDER BY pr.nome;
