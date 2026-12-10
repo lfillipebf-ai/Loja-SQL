@@ -102,7 +102,7 @@ O banco aplica:
 
 - Chaves primárias e estrangeiras com regras explícitas de atualização e exclusão.
 - Restrições UNIQUE para CPF, e-mail, categoria e pagamento por pedido.
-- Restrições CHECK para preços, valores, estoque, quantidades e formato de CPF, CEP e UF.
+- Restrições CHECK para preços, valores, estoque, quantidades e formato numérico de CPF/CEP e sigla de UF. A validação do CPF verifica 11 dígitos, não o cálculo dos dígitos verificadores.
 - Índices para chaves estrangeiras e colunas usadas em filtros e ordenações.
 - Tipo DECIMAL para valores monetários, evitando imprecisão de ponto flutuante.
 
