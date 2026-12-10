@@ -1,55 +1,145 @@
 # Loja SQL — Banco de Dados de E-commerce
 
-Projeto de modelagem e análise de dados de uma loja virtual, desenvolvido em **MySQL 8.0.16+**. Demonstra criação de esquema relacional, integridade referencial, carga de dados fictícios, consultas analíticas e validações automatizadas.
+![MySQL CI](https://github.com/lfillipebf-ai/Loja-SQL/actions/workflows/ci.yml/badge.svg)
+![MySQL](https://img.shields.io/badge/MySQL-8.0%20%7C%208.4-4479A1?logo=mysql&logoColor=white)
+![SQL](https://img.shields.io/badge/SQL-Relational%20Database-blue)
 
-## Objetivo
+Projeto de banco de dados relacional para uma loja virtual fictícia, desenvolvido em **MySQL**. O repositório demonstra modelagem de dados, integridade referencial, carga de dados, consultas analíticas e testes automatizados executados em diferentes versões do MySQL.
 
-Representar operações comuns de e-commerce e responder perguntas de negócio sobre catálogo, estoque, clientes, pedidos e pagamentos.
+> Todos os dados são fictícios e destinados exclusivamente a demonstração e estudo.
 
-> Todos os registros inseridos pelos scripts são fictícios e servem exclusivamente para demonstração.
+## Visão geral
+
+O banco representa o fluxo básico de um e-commerce: organização do catálogo, cadastro de clientes e endereços, criação de pedidos, registro de itens e acompanhamento de pagamentos.
+
+| Indicador | Quantidade |
+| --- | ---: |
+| Tabelas relacionais | 7 |
+| Categorias | 5 |
+| Produtos | 15 |
+| Clientes | 11 |
+| Endereços | 10 |
+| Pedidos | 16 |
+| Itens de pedido | 23 |
+| Consultas analíticas | 20 |
+| Testes negativos de restrições | 9 |
 
 ## Modelo relacional
 
-O banco possui sete tabelas:
+O esquema utiliza sete tabelas, com relacionamentos um-para-muitos e integridade garantida por chaves primárias, estrangeiras, restrições UNIQUE e CHECK.
 
-| Tabela | Responsabilidade |
-| --- | --- |
-| `categoria` | Classificação dos produtos |
-| `produto` | Catálogo, preço, estoque e categoria |
-| `cliente` | Dados cadastrais e identificadores únicos |
-| `endereco` | Endereços associados aos clientes |
-| `pedido` | Compras, datas, situação e valor total |
-| `item_pedido` | Produtos, quantidades e preços registrados em cada pedido |
-| `pagamento` | Forma, valor, data e situação do pagamento |
+~~~mermaid
+erDiagram
+    CATEGORIA ||--o{ PRODUTO : classifica
+    CLIENTE ||--o{ ENDERECO : possui
+    CLIENTE ||--o{ PEDIDO : realiza
+    PEDIDO ||--|{ ITEM_PEDIDO : contem
+    PRODUTO ||--o{ ITEM_PEDIDO : compoe
+    PEDIDO ||--o| PAGAMENTO : recebe
 
-Relacionamentos: uma categoria possui vários produtos; um cliente pode ter vários endereços e pedidos; um pedido possui vários itens; cada item referencia um produto; cada pedido possui no máximo um registro de pagamento neste modelo.
+    CATEGORIA {
+        int id_categoria PK
+        varchar nome UK
+        varchar descricao
+    }
+    PRODUTO {
+        int id_produto PK
+        varchar nome
+        decimal preco
+        int estoque
+        int id_categoria FK
+    }
+    CLIENTE {
+        int id_cliente PK
+        char cpf UK
+        varchar nome
+        varchar email UK
+        varchar telefone
+        date data_cadastro
+    }
+    ENDERECO {
+        int id_endereco PK
+        int id_cliente FK
+        varchar rua
+        varchar cidade
+        char estado
+        char cep
+    }
+    PEDIDO {
+        int id_pedido PK
+        int id_cliente FK
+        datetime data_pedido
+        enum status
+        decimal valor_total
+    }
+    ITEM_PEDIDO {
+        int id_pedido PK, FK
+        int id_produto PK, FK
+        int quantidade
+        decimal preco_unitario
+    }
+    PAGAMENTO {
+        int id_pagamento PK
+        int id_pedido FK, UK
+        enum forma
+        decimal valor
+        enum status
+        datetime data_pagamento
+    }
+~~~
 
-## Regras de integridade
+### Regras de negócio e integridade
 
-- Chaves primárias e estrangeiras.
-- CPF, e-mail e nome da categoria únicos.
-- Restrições `CHECK` contra preços, valores e estoques negativos e quantidades não positivas.
-- Exclusão restrita quando existem registros dependentes.
-- Índices em chaves estrangeiras e campos usados em filtros frequentes.
-- Valores monetários armazenados com `DECIMAL`.
+- Uma categoria pode classificar vários produtos; cada produto pertence a uma categoria.
+- Um cliente pode possuir vários endereços e realizar vários pedidos.
+- Cada pedido possui um ou mais itens; o mesmo produto aparece no máximo uma vez por pedido, com a quantidade consolidada.
+- Cada pedido pode ter no máximo um pagamento registrado.
+- O faturamento recebido considera exclusivamente pagamentos com status aprovado.
+- Pedidos cancelados são excluídos das consultas de vendas quando a regra da consulta assim determina.
+- O preço registrado no item preserva o valor praticado no momento da compra, independentemente de alterações futuras no catálogo.
 
-## Consultas e análise
+O banco aplica:
 
-O arquivo `03_consultas.sql` contém 18 consultas com:
+- Chaves primárias e estrangeiras com regras explícitas de atualização e exclusão.
+- Restrições UNIQUE para CPF, e-mail, categoria e pagamento por pedido.
+- Restrições CHECK para preços, valores, estoque, quantidades e formato de CPF, CEP e UF.
+- Índices para chaves estrangeiras e colunas usadas em filtros e ordenações.
+- Tipo DECIMAL para valores monetários, evitando imprecisão de ponto flutuante.
 
-- JOIN entre produtos, categorias, clientes, pedidos e pagamentos.
-- LEFT JOIN para identificar clientes sem pedidos e categorias sem produtos.
-- Agregações com `SUM`, `COUNT`, `AVG` e `ROUND`.
-- `GROUP BY` e `HAVING` para análises por cliente, categoria e forma de pagamento.
-- Faturamento mensal e total de compras considerando somente pagamentos aprovados.
-- Produtos vendidos com pagamento aprovado, estoque baixo e valor financeiro em estoque.
-- Identificação de pedidos sem pagamento aprovado.
+## Consultas analíticas
 
-**Regra de negócio:** faturamento recebido considera somente pagamentos com status `aprovado`. Análises de itens excluem pedidos cancelados quando indicado na consulta.
+O arquivo 03_consultas.sql reúne 20 consultas organizadas por perguntas de negócio:
+
+| Nº | Análise |
+| ---: | --- |
+| 1 | Catálogo de produtos e categorias |
+| 2 | Produtos com estoque baixo |
+| 3 | Pedidos com dados do cliente e status |
+| 4 | Itens e subtotais de um pedido |
+| 5 | Pedidos e compras aprovadas por cliente, incluindo quem nunca comprou |
+| 6 | Produtos vendidos em pedidos não cancelados com pagamento aprovado |
+| 7 | Valor dos itens por categoria, excluindo pedidos cancelados |
+| 8 | Pagamentos PIX aprovados |
+| 9 | Clientes sem pedidos |
+| 10 | Faturamento recebido em novembro de 2025 |
+| 11 | Produto de maior preço |
+| 12 | Quantidade de produtos por categoria, incluindo categorias vazias |
+| 13 | Valor médio dos pedidos não cancelados |
+| 14 | Receita recebida por mês |
+| 15 | Formas de pagamento por quantidade e valor aprovado |
+| 16 | Pedidos sem pagamento aprovado |
+| 17 | Valor financeiro do estoque por categoria |
+| 18 | Clientes com mais de um pedido não cancelado |
+| 19 | Ticket médio efetivamente recebido |
+| 20 | Produtos sem venda com pagamento aprovado |
+
+As consultas utilizam INNER JOIN, LEFT JOIN, NOT EXISTS, subconsultas, funções de agregação, GROUP BY, HAVING, CASE, funções de data e ordenação.
+
+**Distinção importante:** a consulta 13 calcula a média dos pedidos não cancelados, inclusive pendentes. A consulta 19 calcula o ticket médio recebido, considerando apenas pagamentos aprovados.
 
 ## Estrutura do repositório
 
-```text
+~~~text
 Loja-SQL/
 ├── .github/
 │   └── workflows/
@@ -58,40 +148,70 @@ Loja-SQL/
 ├── 02_inserir_dados.sql
 ├── 03_consultas.sql
 ├── 04_validacoes.sql
+├── 05_testes_restricoes.sql
 └── README.md
-```
+~~~
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| 01_criar_tabelas.sql | Recria o banco e define tabelas, relacionamentos, restrições e índices |
+| 02_inserir_dados.sql | Insere os registros fictícios de demonstração |
+| 03_consultas.sql | Executa as 20 consultas analíticas |
+| 04_validacoes.sql | Confere quantidades, consistência dos pedidos, pagamentos e indicadores esperados |
+| 05_testes_restricoes.sql | Verifica se o MySQL rejeita operações que violam as restrições |
 
 ## Como executar
 
-Requisito: MySQL **8.0.16 ou superior**, necessário para aplicação efetiva de restrições `CHECK`.
+### Requisitos
 
-Execute os arquivos na ordem abaixo no MySQL Workbench ou no cliente de linha de comando:
+- MySQL **8.0.16 ou superior**.
+- MySQL Workbench ou cliente de linha de comando.
+- A versão 8.0.16 é necessária porque versões anteriores do MySQL 8.0 não aplicavam efetivamente as restrições CHECK.
 
-```bash
+### Execução pelo terminal
+
+Na pasta do projeto, execute os arquivos na ordem:
+
+~~~bash
 mysql -u root -p < 01_criar_tabelas.sql
 mysql -u root -p < 02_inserir_dados.sql
 mysql -u root -p < 03_consultas.sql
 mysql -u root -p < 04_validacoes.sql
-```
+mysql -u root -p < 05_testes_restricoes.sql
+~~~
 
-Ou, depois de abrir o cliente MySQL:
+### Execução pelo MySQL Workbench
 
-```sql
-source 01_criar_tabelas.sql;
-source 02_inserir_dados.sql;
-source 03_consultas.sql;
-source 04_validacoes.sql;
-```
+Abra uma conexão com o servidor MySQL e execute cada arquivo na ordem apresentada acima. Os scripts 03, 04 e 05 dependem da estrutura e dos dados criados pelos scripts anteriores.
 
-> **Atenção:** `01_criar_tabelas.sql` executa `DROP DATABASE IF EXISTS loja_ecommerce` antes de recriar o banco. Isso apaga os dados existentes desse banco. Use somente em ambiente de estudo/teste e faça backup antes de executar em qualquer ambiente com dados importantes.
+> **Atenção:** o script 01_criar_tabelas.sql contém DROP DATABASE IF EXISTS loja_ecommerce e recria o banco do zero. Ele apaga o banco de demonstração existente. Execute somente em ambiente de estudo/teste e faça backup antes de utilizá-lo em qualquer ambiente com dados importantes.
 
-## Testes automatizados
+## Testes e integração contínua
 
-O GitHub Actions inicia um serviço MySQL 8 limpo e executa criação do esquema, carga de dados, todas as consultas e testes de consistência entre os totais dos pedidos, itens e pagamentos. O workflow roda em pushes e pull requests.
+O GitHub Actions executa o projeto automaticamente em serviços MySQL **8.0 e 8.4**. Em cada execução, o pipeline:
+
+1. Inicializa um servidor MySQL limpo.
+2. Aguarda a disponibilidade do serviço.
+3. Cria o esquema e aplica as restrições.
+4. Insere os dados de demonstração.
+5. Executa as 20 consultas analíticas.
+6. Confere a integridade dos registros e os indicadores esperados.
+7. Executa testes negativos para confirmar que dados inválidos são rejeitados.
+
+Os testes negativos cobrem valores monetários e estoque negativos, quantidade inválida, CPF e CEP fora do formato, duplicidade, chave estrangeira inexistente, pagamento duplicado e exclusão de cliente referenciado.
+
+O workflow é acionado em push e pull_request. O status atualizado aparece no selo de CI no início deste README.
 
 ## Tecnologias e conceitos
 
-MySQL 8 · SQL DDL/DML/DQL · Modelagem relacional · PK/FK/UNIQUE/CHECK · Índices · INNER JOIN/LEFT JOIN · Subconsultas · Agregações · GROUP BY/HAVING/ORDER BY · Integridade de dados · GitHub Actions.
+- **SGBD:** MySQL 8
+- **Linguagem:** SQL
+- **Modelagem:** entidades, relacionamentos, cardinalidade e normalização
+- **DDL/DML/DQL:** criação, carga, atualização e consulta de dados
+- **Integridade:** PK, FK, UNIQUE, CHECK e restrições de exclusão
+- **Consultas:** INNER JOIN, LEFT JOIN, subconsultas, NOT EXISTS, agregações e funções de data
+- **Qualidade:** testes de consistência e testes negativos automatizados
+- **Automação:** GitHub Actions
 
 ## Autor
 
@@ -101,4 +221,4 @@ Estudante de Bacharelado em Sistemas de Informação — UniLaSalle RJ
 - [LinkedIn](https://www.linkedin.com/in/luis-fillipe-backer-faria-bb8101303/)
 - [GitHub](https://github.com/lfillipebf-ai)
 
-Projeto acadêmico de demonstração. Os dados são fictícios; os resultados dependem da execução dos scripts no MySQL.
+Projeto acadêmico de demonstração. Os dados são fictícios e os resultados podem ser reproduzidos executando os scripts no MySQL.
