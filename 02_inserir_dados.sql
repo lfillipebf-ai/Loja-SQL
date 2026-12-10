@@ -30,10 +30,10 @@ INSERT INTO produto (nome, descricao, preco, estoque, id_categoria) VALUES
 
 INSERT INTO cliente (cpf, nome, email, telefone) VALUES
 ('12345678901', 'Lucas Almeida', 'lucas.almeida@example.com', '21999990001'),
-('23456789012', 'Ana Lima', 'ana@email.com', '21999990002'),
-('34567890123', 'Carlos Souza', 'carlos@email.com', '21999990003'),
-('45678901234', 'Mariana Costa', 'mariana@email.com', '21999990004'),
-('56789012345', 'Pedro Alves', 'pedro@email.com', '21999990005'),
+('23456789012', 'Ana Lima', 'ana.lima@example.com', '21999990002'),
+('34567890123', 'Carlos Souza', 'carlos.souza@example.com', '21999990003'),
+('45678901234', 'Mariana Costa', 'mariana.costa@example.com', '21999990004'),
+('56789012345', 'Pedro Alves', 'pedro.alves@example.com', '21999990005'),
 ('67890123456', 'Julia Martins', 'julia@example.com', '21999990006'),
 ('78901234567', 'Rafael Oliveira', 'rafael@example.com', '21999990007'),
 ('89012345678', 'Beatriz Santos', 'beatriz@example.com', '21999990008'),
