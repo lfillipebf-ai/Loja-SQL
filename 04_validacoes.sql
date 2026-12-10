@@ -17,6 +17,9 @@ BEGIN
     IF (SELECT COUNT(*) FROM cliente) <> 11 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantidade inesperada de clientes';
     END IF;
+    IF (SELECT COUNT(*) FROM endereco) <> 10 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantidade inesperada de enderecos';
+    END IF;
     IF (SELECT COUNT(*) FROM pedido) <> 16 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantidade inesperada de pedidos';
     END IF;
@@ -56,6 +59,12 @@ BEGIN
         WHERE i.id_pedido IS NULL
     ) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Existe pedido sem itens';
+    END IF;
+
+    IF (SELECT COUNT(*) FROM endereco e
+        LEFT JOIN cliente c ON c.id_cliente = e.id_cliente
+        WHERE c.id_cliente IS NULL) <> 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Existe endereco sem cliente valido';
     END IF;
 
     IF (SELECT COUNT(*) FROM cliente c
