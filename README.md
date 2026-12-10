@@ -232,7 +232,7 @@ O workflow é acionado em push e pull_request. O status atualizado aparece no se
 **Luis Fillipe Backer Faria**  
 Estudante de Bacharelado em Sistemas de Informação — UniLaSalle RJ
 
-- [LinkedIn](https://www.linkedin.com/in/luis-fillipe-backer-faria-bb8101303/)
+- [LinkedIn](https://www.linkedin.com/in/luis-fillipe-backer-faria/)
 - [GitHub](https://github.com/lfillipebf-ai)
 
 Projeto acadêmico de demonstração. Os dados são fictícios e os resultados podem ser reproduzidos executando os scripts no MySQL.
