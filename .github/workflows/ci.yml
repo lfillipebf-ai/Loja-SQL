@@ -44,6 +44,8 @@ jobs:
           done
           echo "MySQL did not become ready"
           exit 1
+      - name: Reset isolated CI schema
+        run: mysql --default-character-set=utf8mb4 -h 127.0.0.1 -uroot -proot < 00_reset_database.sql
       - name: Create schema
         run: mysql --default-character-set=utf8mb4 -h 127.0.0.1 -uroot -proot < 01_criar_tabelas.sql
       - name: Load sample data
