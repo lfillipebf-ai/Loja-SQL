@@ -157,6 +157,7 @@ Loja-SQL/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
+├── 00_reset_database.sql  # reset destrutivo para desenvolvimento/CI
 ├── 01_criar_tabelas.sql
 ├── 02_inserir_dados.sql
 ├── 03_consultas.sql
@@ -167,7 +168,7 @@ Loja-SQL/
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| 01_criar_tabelas.sql | Recria o banco e define tabelas, relacionamentos, restrições e índices |
+| 00_reset_database.sql | Apaga e recria o banco; use somente em desenvolvimento/testes isolados |\n| 01_criar_tabelas.sql | Cria o banco se necessário e define tabelas, relacionamentos, restrições e índices sem apagar dados existentes |
 | 02_inserir_dados.sql | Insere os registros fictícios de demonstração |
 | 03_consultas.sql | Executa as 20 consultas analíticas |
 | 04_validacoes.sql | Confere quantidades, consistência dos pedidos, pagamentos e indicadores esperados |
@@ -186,7 +187,7 @@ Loja-SQL/
 Na pasta do projeto, execute os arquivos na ordem:
 
 ~~~bash
-mysql -u root -p < 01_criar_tabelas.sql
+mysql -u root -p < 00_reset_database.sql\nmysql -u root -p < 01_criar_tabelas.sql
 mysql -u root -p < 02_inserir_dados.sql
 mysql -u root -p < 03_consultas.sql
 mysql -u root -p < 04_validacoes.sql
@@ -197,7 +198,7 @@ mysql -u root -p < 05_testes_restricoes.sql
 
 Abra uma conexão com o servidor MySQL e execute cada arquivo na ordem apresentada acima. Os scripts 03, 04 e 05 dependem da estrutura e dos dados criados pelos scripts anteriores.
 
-> **Atenção:** o script 01_criar_tabelas.sql contém DROP DATABASE IF EXISTS loja_ecommerce e recria o banco do zero. Ele apaga o banco de demonstração existente. Execute somente em ambiente de estudo/teste e faça backup antes de utilizá-lo em qualquer ambiente com dados importantes.
+> **Atenção:** `00_reset_database.sql` contém `DROP DATABASE IF EXISTS` e apaga integralmente o banco de demonstração. Execute-o somente em ambiente de estudo/teste e faça backup antes de utilizá-lo em qualquer ambiente com dados importantes. O script `01_criar_tabelas.sql` não remove o banco nem os dados existentes.
 
 ## Testes e integração contínua
 
