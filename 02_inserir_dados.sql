@@ -29,7 +29,7 @@ INSERT INTO produto (nome, descricao, preco, estoque, id_categoria) VALUES
 ('Garrafa Termica', 'Garrafa inox 750ml', 59.90, 90, 5);
 
 INSERT INTO cliente (cpf, nome, email, telefone) VALUES
-('12345678901', 'Luis Fillipe', 'luis@email.com', '21999990001'),
+('12345678901', 'Lucas Almeida', 'lucas.almeida@example.com', '21999990001'),
 ('23456789012', 'Ana Lima', 'ana@email.com', '21999990002'),
 ('34567890123', 'Carlos Souza', 'carlos@email.com', '21999990003'),
 ('45678901234', 'Mariana Costa', 'mariana@email.com', '21999990004'),
