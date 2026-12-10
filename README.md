@@ -137,6 +137,19 @@ As consultas utilizam INNER JOIN, LEFT JOIN, NOT EXISTS, subconsultas, funções
 
 **Distinção importante:** a consulta 13 calcula a média dos pedidos não cancelados, inclusive pendentes. A consulta 19 calcula o ticket médio recebido, considerando apenas pagamentos aprovados.
 
+## Indicadores do conjunto de demonstração
+
+Os dados carregados permitem reproduzir estes resultados, que também são conferidos automaticamente pelo script de validação:
+
+| Indicador | Resultado |
+| --- | ---: |
+| Pagamentos aprovados | 12 |
+| Faturamento recebido | R$ 13.206,30 |
+| Ticket médio recebido | R$ 1.100,53 |
+| Produtos sem venda aprovada | 5 |
+
+Esses valores descrevem somente o conjunto fictício incluído no repositório; não representam dados reais de uma operação comercial.
+
 ## Estrutura do repositório
 
 ~~~text
