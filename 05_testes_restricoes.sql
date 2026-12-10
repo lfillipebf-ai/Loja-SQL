@@ -65,7 +65,7 @@ BEGIN
     BEGIN
         DECLARE CONTINUE HANDLER FOR SQLEXCEPTION SET rejeitado = TRUE;
         INSERT INTO endereco (id_cliente, rua, numero, bairro, cidade, estado, cep)
-        VALUES (1, 'Rua Teste', '1', 'Centro', 'Niteroi', 'RJ', 'CEP-INVALIDO');
+        VALUES (1, 'Rua Teste', '1', 'Centro', 'Niteroi', 'RJ', '24A20000');
     END;
     ROLLBACK TO SAVEPOINT teste_cep;
     IF rejeitado = FALSE THEN
